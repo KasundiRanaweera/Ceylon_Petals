@@ -218,3 +218,12 @@ uptime monitor such as UptimeRobot does the same job if you prefer.
   It is never committed. Only `.env.example`, with placeholders, is.
 - **Photos.** With Cloudinary set up, product photos go there. Without it, the owner can still
   upload photos. They are shrunk in the browser and stored in the shop's own database.
+  
+
+## Copyright
+
+Copyright (c) 2026 Kasundi Ranaweera. All rights reserved.
+
+This repository is proprietary. No permission is granted
+to copy, modify, distribute, or reuse any part of this
+project without prior written permission.
