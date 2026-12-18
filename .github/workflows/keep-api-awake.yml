@@ -5,7 +5,9 @@ name: Keep API awake
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # Daytime only: 02:00-16:59 UTC = 07:30-22:29 Sri Lanka time (~465 h/month). The free plan's
+    # 750 h/month is shared by every free service in the Render workspace, so 24/7 here starves the others.
+    - cron: '*/10 2-16 * * *'
   workflow_dispatch:
 
 jobs:
@@ -14,4 +16,12 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Call the API health check
-        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 https://ceylon-petals-api.onrender.com/api/health
+        run: |
+          url=https://ceylon-petals-api.onrender.com/api/health
+          # When the free plan's monthly limit is used up, Render suspends the service until the next
+          # billing period and answers 503 with this header. Pinging cannot fix that, so warn instead of failing.
+          if curl --silent --head --max-time 30 "$url" | grep -qi '^x-render-routing: *suspend'; then
+            echo "::warning::Render has suspended the API (free usage limit reached). Upgrade the plan or wait for the next billing period."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 "$url"
